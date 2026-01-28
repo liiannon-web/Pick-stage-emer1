@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 Emergency Sortation Delay - Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,119,190,0.2);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            border: 2px solid #0077BE;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0077BE 0%, #005A8C 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-box label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .info-box span {
+            display: block;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,119,190,0.1);
+            min-width: 150px;
+            border: 1px solid #0077BE;
+        }
+
+        .stat-box h3 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-box .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #0077BE;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .login-screen, .scenario-screen, .completion-screen {
+            display: none;
+        }
+
+        .login-screen.active, .scenario-screen.active, .completion-screen.active {
+            display: block;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #0077BE 0%, #005A8C 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,119,190,0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #0077BE;
+        }
+
+        .scenario-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #0077BE;
+        }
+
+        .scenario-box h2 {
+            color: #0077BE;
+            margin-bottom: 15px;
+        }
+
+        .scenario-box p {
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .question-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,119,190,0.1);
+            border-left: 5px solid #0077BE;
+        }
+
+        .question-box h3 {
+            color: #0077BE;
+            margin-bottom: 15px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 1em;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: #0077BE;
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .option-btn.selected {
+            border-color: #0077BE;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .option-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ai-vignette {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 4px solid #0077BE;
+            display: none;
+        }
+
+        .ai-vignette.show {
+            display: block;
+        }
+
+        .ai-vignette h4 {
+            color: #0077BE;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-vignette p {
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .consequence-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .consequence-box.negative {
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .consequence-box.positive {
+            border-left: 4px solid #51cf66;
+        }
+
+        .consequence-box.warning {
+            border-left: 4px solid #ffa94d;
+        }
+
+        .impact-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+
+        .impact-list li {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+
+        .ai-cademy-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #0077BE 0%, #005A8C 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9em;
+            box-shadow: 0 4px 15px rgba(0,119,190,0.3);
+            transition: transform 0.2s;
+            z-index: 1000;
+        }
+
+        .ai-cademy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .email-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            z-index: 1000;
+        }
+
+        .email-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .parameters-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .parameters-table th,
+        .parameters-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .parameters-table th {
+            background: #0077BE;
+            color: white;
+        }
+
+        .parameters-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,119,190,0.1);
+            border: 1px solid #0077BE;
+        }
+
+        .metric-card h4 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #0077BE;
+        }
+
+        .metric-card.negative .value {
+            color: #ff6b6b;
+        }
+
+        .metric-card.positive .value {
+            color: #51cf66;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .stats-container {
+                flex-direction: column;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 Emergency Sortation Delay - Training</h1>
+            <div class="header-info">
+                <div class="info-box">
+                    <label>👤 Trainee</label>
+                    <span id="trainee-name">-</span>
+                </div>
+                <div class="info-box">
+                    <label>📅 Date</label>
+                    <span id="current-date">-</span>
+                </div>
+                <div class="info-box">
+                    <label>📊 Progress</label>
+                    <span id="progress">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <h3>📈 Success Rate</h3>
+                <div class="value" id="success-rate">0%</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="login-screen active">
+                <h2 style="text-align: center; margin-bottom: 30px;">🚀 Start Emergency Training</h2>
+                <div class="input-group">
+                    <label for="alias-input">Enter your Alias:</label>
+                    <input type="text" id="alias-input" placeholder="Your alias..." />
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn" onclick="startTraining()">🚀 Start Training</button>
+                </div>
+            </div>
+
+            <div class="scenario-screen">
+                <div class="scenario-box">
+                    <h2>🚨 Emergency Scenario: Sortation Delay Impact</h2>
+                    <p><strong>Context:</strong> You are the Operations Manager at Delivery Station DIF3 during CYCLE_1. A critical sortation delay has occurred, and you must make decisions to manage the operational impacts on the Pick&Stage process.</p>
+
+                    <p><strong>Emergency Situation:</strong></p>
+                    <p>The sortation system experienced an unexpected technical failure at 06:30 AM. The system was down for <strong>45 minutes</strong>, causing a delay in the completion of sortation (EOS - End of Sortation).</p>
+
+                    <p><strong>Your Mission:</strong></p>
+                    <p>Make operational decisions to manage this emergency. Each choice will have consequences on key metrics. You will proceed through all decision points, and at the end you will see a complete analysis of the impacts based on your choices.</p>
+
+                    <h3 style="margin-top: 20px; color: #0077BE;">📋 Standard Operational Parameters:</h3>
+                    <table class="parameters-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Planned EOS (End of Sortation)</td>
+                            <td>06:30 AM</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Actual Delay</strong></td>
+                            <td><strong>45 minutes</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>New EOS</strong></td>
+                            <td><strong>07:15 AM</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Total Routes</td>
+                            <td>56 routes</td>
+                        </tr>
+                        <tr>
+                            <td>Standard RCT (Route Cycle Time)</td>
+                            <td>14 minutes</td>
+                        </tr>
+                        <tr>
+                            <td>First Wave Departure</td>
+                            <td>08:15 AM</td>
+                        </tr>
+                        <tr>
+                            <td>Available Pick&Stage Window</td>
+                            <td>60 minutes (07:15 - 08:15)</td>
+                        </tr>
+                        <tr>
+                            <td>Planned Pick&Stage HC</td>
+                            <td>8 associates</td>
+                        </tr>
+                        <tr>
+                            <td>On Time Staging Target</td>
+                            <td>97%</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="question-box" id="q1">
+                    <h3>🤖 Decision 1: Resource Management</h3>
+                    <p>With a 45-minute delay and only 60 minutes available for Pick&Stage, you need to decide how to manage your workforce. Select your approach:</p>
+
+                    <div class="options-container" id="options-q1"></div>
+
+                    <div class="ai-vignette" id="vignette-q1">
+                        <h4>🤖 AI Analysis - Operational Consequences</h4>
+                        <div id="consequences-q1"></div>
+                    </div>
+                </div>
+
+                <div class="question-box" id="q2" style="display: none;">
+                    <h3>🤖 Decision 2: Pick&Stage Strategy</h3>
+                    <p>Based on your resource decision, you need to choose a Pick&Stage strategy. Select your approach:</p>
+
+                    <div class="options-container" id="options-q2"></div>
+
+                    <div class="ai-vignette" id="vignette-q2">
+                        <h4>🤖 AI Analysis - Operational Consequences</h4>
+                        <div id="consequences-q2"></div>
+                    </div>
+                </div>
+
+                <div class="question-box" id="q3" style="display: none;">
+                    <h3>🤖 Decision 3: DSP Communication</h3>
+                    <p>You need to decide how to communicate the delay to your Delivery Service Partners (DSPs). Select your approach:</p>
+
+                    <div class="options-container" id="options-q3"></div>
+
+                    <div class="ai-vignette" id="vignette-q3">
+                        <h4>🤖 AI Analysis - Operational Consequences</h4>
+                        <div id="consequences-q3"></div>
+                    </div>
+                </div>
+
+                <div class="question-box" id="q4" style="display: none;">
+                    <h3>🤖 Decision 4: Quality Management</h3>
+                    <p>With time pressure, you need to decide how to manage quality checks during Pick&Stage. Select your approach:</p>
+
+                    <div class="options-container" id="options-q4"></div>
+
+                    <div class="ai-vignette" id="vignette-q4">
+                        <h4>🤖 AI Analysis - Operational Consequences</h4>
+                        <div id="consequences-q4"></div>
+                    </div>
+                </div>
+
+                <div class="question-box" id="q5" style="display: none;">
+                    <h3>🤖 Decision 5: Wave Management Strategy</h3>
+                    <p>With the delay and resource constraints, you need to decide how to manage dispatch waves. Select your approach:</p>
+
+                    <div class="options-container" id="options-q5"></div>
+
+                    <div class="ai-vignette" id="vignette-q5">
+                        <h4>🤖 AI Analysis - Operational Consequences</h4>
+                        <div id="consequences-q5"></div>
+                    </div>
+                </div>
+
+                <div class="question-box" id="q6" style="display: none;">
+                    <h3>🤖 Decision 6: Associate Break Management</h3>
+                    <p>With time pressure and resource constraints, you need to decide how to manage associate breaks. Select your approach:</p>
+
+                    <div class="options-container" id="options-q6"></div>
+
+                    <div class="ai-vignette" id="vignette-q6">
+                        <h4>🤖 AI Analysis - Operational Consequences</h4>
+                        <div id="consequences-q6"></div>
+                    </div>
+                </div>
+
+                <div class="question-box" id="final-analysis-box" style="display: none;">
+                    <h3>🎯 Final Analysis - Your Decision Journey</h3>
+                    <p>You have completed all decision points. Here is a comprehensive analysis of the operational impacts based on your choices:</p>
+
+                    <div class="scenario-box">
+                        <h2>📊 Your Decision Path</h2>
+                        <div id="decision-path"></div>
+                    </div>
+
+                    <div class="scenario-box">
+                        <h2>📈 Metrics Impact Analysis</h2>
+                        <p>Based on your decisions, here are the calculated impacts on key operational metrics:</p>
+                        <div class="metrics-grid" id="metrics-grid"></div>
+                    </div>
+
+                    <div class="scenario-box">
+                        <h2>🎓 Performance Summary</h2>
+                        <div id="performance-summary"></div>
+                    </div>
+
+                    <button class="btn" onclick="completeTraining()" style="margin-top: 20px;">Complete Training</button>
+                </div>
+            </div>
+
+            <div class="completion-screen">
+                <h2 style="text-align: center; color: #0077BE; margin-bottom: 30px;">🎉 Congratulations!</h2>
+                <p style="text-align: center; font-size: 1.1em; margin-bottom: 30px;">You have completed the Emergency Sortation Delay training!</p>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>📈 Success Rate</h4>
+                        <div class="value" id="final-rate">0%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>🚨 Delay Managed</h4>
+                        <div class="value">45 min</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>⏱️ RCT Impact</h4>
+                        <div class="value" id="final-rct">0 min</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>📦 TPH Impact</h4>
+                        <div class="value" id="final-tph">0</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="ai-cademy-btn" onclick="openAICademy()">🎓 AI-cademy</button>
+    <button class="email-btn" onclick="sendEmailReport()">📧 Email Report</button>
+
+    <script>
+        let questionsCompleted = 0;
+        let userChoices = {
+            q1: '', q2: '', q3: '', q4: '', q5: '', q6: ''
+        };
+
+        let metrics = {
+            rct: 14,
+            tph: 4.3,
+            customerImpact: 0,
+            onTimeDispatch: 97,
+            safetyRisk: 'Low',
+            qualityRisk: 'Low'
+        };
+
+        const questionOptions = {
+            q1: [
+                { id: 'E', text: '<strong>Option E:</strong> Proceed with current resources (8 associates)' },
+                { id: 'A', text: '<strong>Option A:</strong> Request VET immediately (5 additional associates)' },
+                { id: 'C', text: '<strong>Option C:</strong> Redistribute resources from other areas ' },
+                { id: 'B', text: '<strong>Option B:</strong> Request VET moderately (3 additional associates) ' },
+                { id: 'D', text: '<strong>Option D:</strong> Request support from Night Shift' }
+            ],
+            q2: [
+                { id: 'C', text: '<strong>Option C:</strong> Sequential staging (standard process)' },
+                { id: 'E', text: '<strong>Option E:</strong> Reduce quality checks to accelerate ' },
+                { id: 'A', text: '<strong>Option A:</strong> Prioritize first 30 critical routes' },
+                { id: 'D', text: '<strong>Option D:</strong> Fast-track for priority DSPs ' },
+                { id: 'B', text: '<strong>Option B:</strong> Parallel staging on all routes' }
+            ],
+            q3: [
+                { id: 'B', text: '<strong>Option B:</strong> Wait for confirmation before communicating ' },
+                { id: 'D', text: '<strong>Option D:</strong> Do not communicate to avoid panic ' },
+                { id: 'A', text: '<strong>Option A:</strong> Notify immediately with estimated delay' },
+                { id: 'E', text: '<strong>Option E:</strong> Communicate after staging completed ' },
+                { id: 'C', text: '<strong>Option C:</strong> Communicate only to impacted DSPs ' }
+            ],
+            q4: [
+                { id: 'D', text: '<strong>Option D:</strong> Increase quality checks for safety ' },
+                { id: 'B', text: '<strong>Option B:</strong> Reduce quality checks by 50% ' },
+                { id: 'E', text: '<strong>Option E:</strong> Quality check only critical routes ' },
+                { id: 'A', text: '<strong>Option A:</strong> Maintain all standard quality checks' },
+                { id: 'C', text: '<strong>Option C:</strong> Eliminate quality checks to accelerate' }
+            ],
+            q5: [
+                { id: 'C', text: '<strong>Option C:</strong> Extend to 4 waves with smaller batches ' },
+                { id: 'A', text: '<strong>Option A:</strong> Maintain 3-wave standard dispatch ' },
+                { id: 'E', text: '<strong>Option E:</strong> Single mega-wave dispatch ' },
+                { id: 'B', text: '<strong>Option B:</strong> Compress to 2 waves with larger batches' },
+                { id: 'D', text: '<strong>Option D:</strong> Dynamic wave sizing based on staging completion' }
+            ],
+            q6: [
+                { id: 'D', text: '<strong>Option D:</strong> Eliminate breaks to maximize time' },
+                { id: 'B', text: '<strong>Option B:</strong> Delay breaks until after first wave' },
+                { id: 'A', text: '<strong>Option A:</strong> Maintain standard break schedule' },
+                { id: 'E', text: '<strong>Option E:</strong> Offer voluntary break waiver with incentive' },
+                { id: 'C', text: '<strong>Option C:</strong> Stagger breaks to maintain continuous coverage' }
+            ]
+        };
+
+        function startTraining() {
+            const alias = document.getElementById('alias-input').value.trim();
+            if (!alias) {
+                alert('Please enter your alias to continue.');
+                return;
+            }
+
+            document.getElementById('trainee-name').textContent = alias;
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString();
+
+            document.querySelector('.login-screen').classList.remove('active');
+            document.querySelector('.scenario-screen').classList.add('active');
+
+            initializeQuestion('q1');
+            initializeQuestion('q2');
+            initializeQuestion('q3');
+            initializeQuestion('q4');
+            initializeQuestion('q5');
+            initializeQuestion('q6');
+        }
+
+        function initializeQuestion(questionId) {
+            const container = document.getElementById(`options-${questionId}`);
+            const options = questionOptions[questionId];
+            const shuffled = [...options].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerHTML = option.text;
+                button.setAttribute('data-option', option.id);
+                button.onclick = function() { selectOption(questionId, option.id, this); };
+                container.appendChild(button);
+            });
+        }
+
+        function updateProgress() {
+            questionsCompleted++;
+            const progress = Math.round((questionsCompleted / 6) * 100);
+            document.getElementById('progress').textContent = progress + '%';
+        }
+
+        function selectOption(question, option, buttonElement) {
+            const buttons = document.querySelectorAll(`#options-${question} .option-btn`);
+            buttons.forEach(btn => {
+                btn.classList.add('disabled');
+                btn.onclick = null;
+            });
+
+            buttonElement.classList.add('selected');
+            userChoices[question] = option;
+
+            setTimeout(() => {
+                generateConsequences(question, option);
+                updateProgress();
+
+                const questionNumber = parseInt(question.substring(1));
+                if (questionNumber < 6) {
+                    document.getElementById(`q${questionNumber + 1}`).style.display = 'block';
+                    document.getElementById(`q${questionNumber + 1}`).scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    generateFinalAnalysis();
+                    document.getElementById('final-analysis-box').style.display = 'block';
+                    document.getElementById('final-analysis-box').scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 500);
+        }
+
+        function generateConsequences(question, option) {
+            const consequencesDiv = document.getElementById(`consequences-${question}`);
+            const vignetteDiv = document.getElementById(`vignette-${question}`);
+            let consequences = '';
+
+            // Q1-Q4 logic remains the same as before (Resource, Strategy, Communication, Quality)
+            // Adding Q5 and Q6 logic:
+
+            if (question === 'q5') {
+                if (option === 'A') {
+                    metrics.rct += 1;
+                    metrics.onTimeDispatch -= 2;
+                    consequences = `
+                        <div class="consequence-box warning">
+                            <strong>⚠️ STANDARD WAVE APPROACH:</strong> Maintaining 3-wave dispatch follows standard procedure but may delay some routes due to the compressed timeline.
+                        </div>
+                        <div class="consequence-box warning">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT increased by 1 minute (standard process)</li>
+                                <li>On Time Dispatch reduced by 2% (timing pressure)</li>
+                                <li>Safety Risk: Low (standard procedure)</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'B') {
+                    metrics.rct -= 2;
+                    metrics.tph += 0.6;
+                    metrics.safetyRisk = 'High';
+                    consequences = `
+                        <div class="consequence-box negative">
+                            <strong>🚨 YARD CONGESTION RISK:</strong> Compressing to 2 waves creates larger batches that increase yard congestion and safety risks.
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT reduced by 2 minutes (faster dispatch)</li>
+                                <li>TPH increased by 0.6 (higher throughput)</li>
+                                <li>Safety Risk: High (congestion and collision risk)</li>
+                                <li>Yard capacity exceeded by 12%</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'C') {
+                    metrics.rct += 3;
+                    metrics.customerImpact += 3;
+                    metrics.onTimeDispatch -= 5;
+                    consequences = `
+                        <div class="consequence-box negative">
+                            <strong>❌ EXTENDED DISPATCH TIME:</strong> Extending to 4 waves reduces pressure but significantly extends total dispatch time.
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT increased by 3 minutes (extended process)</li>
+                                <li>Customer Impact: +3% (delayed deliveries)</li>
+                                <li>On Time Dispatch reduced by 5% (extended timeline)</li>
+                                <li>Last wave departs 45 minutes late</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'D') {
+                    metrics.rct -= 1;
+                    metrics.qualityRisk = 'Medium';
+                    consequences = `
+                        <div class="consequence-box warning">
+                            <strong>⚠️ DYNAMIC COORDINATION:</strong> Dynamic wave sizing provides flexibility but requires complex coordination and real-time decision-making.
+                        </div>
+                        <div class="consequence-box warning">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT reduced by 1 minute (optimized waves)</li>
+                                <li>Quality Risk: Medium (coordination errors)</li>
+                                <li>Requires strong leadership and communication</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'E') {
+                    metrics.rct -= 3;
+                    metrics.safetyRisk = 'Critical';
+                    metrics.qualityRisk = 'High';
+                    consequences = `
+                        <div class="consequence-box negative">
+                            <strong>🚨 CRITICAL CHAOS RISK:</strong> Single mega-wave dispatch creates maximum chaos with all 56 routes departing simultaneously.
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>⚠️ SEVERE IMPACTS:</strong>
+                            <ul class="impact-list">
+                                <li>Yard capacity exceeded by 124%</li>
+                                <li>High collision and accident risk</li>
+                                <li>DSP confusion and frustration</li>
+                                <li>Quality checks impossible to maintain</li>
+                            </ul>
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT reduced by 3 minutes (fastest dispatch)</li>
+                                <li>Safety Risk: Critical (chaos and accidents)</li>
+                                <li>Quality Risk: High (no control)</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+            } else if (question === 'q6') {
+                if (option === 'A') {
+                    metrics.rct += 2;
+                    metrics.tph -= 0.4;
+                    consequences = `
+                        <div class="consequence-box positive">
+                            <strong>✅ COMPLIANCE MAINTAINED:</strong> Maintaining standard break schedule ensures compliance and associate well-being.
+                        </div>
+                        <div class="consequence-box warning">
+                            <strong>⏰ TIME IMPACT:</strong> Standard breaks reduce available work time during the compressed window.
+                        </div>
+                        <div class="consequence-box positive">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT increased by 2 minutes (break time)</li>
+                                <li>TPH decreased by 0.4 (reduced work time)</li>
+                                <li>Safety Risk: Low (well-rested associates)</li>
+                                <li>Compliance maintained</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'B') {
+                    metrics.rct -= 1;
+                    metrics.safetyRisk = 'High';
+                    metrics.qualityRisk = 'Medium';
+                    consequences = `
+                        <div class="consequence-box negative">
+                            <strong>❌ FATIGUE RISK:</strong> Delaying breaks until after first wave increases fatigue and error risk.
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>⚠️ SAFETY CONCERN:</strong>
+                            <ul class="impact-list">
+                                <li>Associates work 90+ minutes without break</li>
+                                <li>Increased injury risk due to fatigue</li>
+                                <li>Quality errors more likely</li>
+                                <li>Potential compliance violation</li>
+                            </ul>
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT reduced by 1 minute (maximized work time)</li>
+                                <li>Safety Risk: High (fatigue-related)</li>
+                                <li>Quality Risk: Medium (errors increase)</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'C') {
+                    metrics.tph -= 0.2;
+                    consequences = `
+                        <div class="consequence-box positive">
+                            <strong>✅ BALANCED APPROACH:</strong> Staggering breaks maintains continuous coverage while ensuring compliance.
+                        </div>
+                        <div class="consequence-box warning">
+                            <strong>🔄 COORDINATION REQUIRED:</strong> Requires careful scheduling and coordination to maintain workflow.
+                        </div>
+                        <div class="consequence-box positive">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT unchanged (continuous coverage)</li>
+                                <li>TPH decreased by 0.2 (slight reduction)</li>
+                                <li>Quality Risk: Low (well-rested associates)</li>
+                                <li>Compliance maintained</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'D') {
+                    metrics.rct -= 3;
+                    metrics.safetyRisk = 'Critical';
+                    metrics.customerImpact += 20;
+                    consequences = `
+                        <div class="consequence-box negative">
+                            <strong>🚨 CRITICAL COMPLIANCE VIOLATION:</strong> Eliminating breaks violates labor laws and creates severe safety risks.
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>⚠️ SEVERE IMPACTS:</strong>
+                            <ul class="impact-list">
+                                <li>Legal compliance violation</li>
+                                <li>Potential fines and penalties</li>
+                                <li>Associate safety at critical risk</li>
+                                <li>Union grievances likely</li>
+                                <li>Reputational damage</li>
+                            </ul>
+                        </div>
+                        <div class="consequence-box negative">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT reduced by 3 minutes (maximum work time)</li>
+                                <li>Safety Risk: Critical (compliance violation)</li>
+                                <li>Customer Impact: +20% (long-term damage)</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (option === 'E') {
+                    metrics.rct -= 2;
+                    metrics.safetyRisk = 'Medium';
+                    metrics.qualityRisk = 'Medium';
+                    consequences = `
+                        <div class="consequence-box warning">
+                            <strong>⚠️ VOLUNTARY WAIVER:</strong> Offering voluntary break waiver with incentive provides flexibility but may pressure associates.
+                        </div>
+                        <div class="consequence-box warning">
+                            <strong>🤔 ETHICAL CONCERN:</strong>
+                            <ul class="impact-list">
+                                <li>Associates may feel pressured to waive breaks</li>
+                                <li>Creates inequity between those who waive and those who don't</li>
+                                <li>Potential compliance gray area</li>
+                            </ul>
+                        </div>
+                        <div class="consequence-box warning">
+                            <strong>📊 METRICS IMPACT:</strong>
+                            <ul class="impact-list">
+                                <li>RCT reduced by 2 minutes (some waive breaks)</li>
+                                <li>Safety Risk: Medium (fatigue for some)</li>
+                                <li>Quality Risk: Medium (mixed performance)</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+            }
+
+            // Include Q1-Q4 logic here (same as before)
+            if (question === 'q1') {
+                if (option === 'A') {
+                    metrics.rct -= 3;
+                    metrics.tph += 1.2;
+                    metrics.onTimeDispatch = 98;
+                    metrics.safetyRisk = 'Low';
+                    consequences = `<div class="consequence-box positive"><strong>✅ OPTIMAL RESOURCE ALLOCATION:</strong> With 5 additional associates (total 13), you have sufficient capacity to complete all routes on time.</div><div class="consequence-box warning"><strong>💰 COST IMPACT:</strong> VET for 5 associates × 1 hour = 90 EUR additional labor cost</div><div class="consequence-box positive"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT reduced to 11 minutes (improved efficiency)</li><li>TPH increased to 5.5 (higher throughput)</li><li>On Time Dispatch: 98% (exceeds target)</li><li>Safety Risk: Low (adequate staffing)</li></ul></div>`;
+                } else if (option === 'B') {
+                    metrics.rct -= 1;
+                    metrics.tph += 0.5;
+                    metrics.onTimeDispatch = 95;
+                    metrics.safetyRisk = 'Medium';
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ MODERATE RESOURCE ALLOCATION:</strong> With 3 additional associates (total 11), you have adequate but tight capacity.</div><div class="consequence-box warning"><strong>💰 COST IMPACT:</strong> VET for 3 associates × 1 hour = 54 EUR additional labor cost</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT reduced to 13 minutes (slight improvement)</li><li>TPH increased to 4.8 (moderate throughput)</li><li>On Time Dispatch: 95% (below target)</li><li>Safety Risk: Medium (tight staffing)</li></ul></div>`;
+                } else if (option === 'C') {
+                    metrics.rct += 1;
+                    metrics.tph -= 0.3;
+                    metrics.onTimeDispatch = 92;
+                    metrics.safetyRisk = 'Medium';
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ RESOURCE REDISTRIBUTION:</strong> Moving associates from other areas creates capacity but impacts other operations.</div><div class="consequence-box negative"><strong>🔄 OPERATIONAL IMPACT:</strong> Inbound and Outbound operations will be understaffed, creating downstream delays.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased to 15 minutes (reduced efficiency)</li><li>TPH decreased to 4.0 (lower throughput)</li><li>On Time Dispatch: 92% (significantly below target)</li><li>Safety Risk: Medium (rushed work)</li></ul></div>`;
+                } else if (option === 'D') {
+                    metrics.rct += 2;
+                    metrics.tph -= 0.5;
+                    metrics.onTimeDispatch = 90;
+                    metrics.safetyRisk = 'High';
+                    consequences = `<div class="consequence-box negative"><strong>❌ FATIGUED WORKFORCE:</strong> Night Shift associates are tired after their shift, increasing error and injury risk.</div><div class="consequence-box negative"><strong>⚠️ SAFETY CONCERN:</strong> Fatigued associates have 3x higher injury risk and slower performance.</div><div class="consequence-box negative"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased to 16 minutes (fatigue impact)</li><li>TPH decreased to 3.8 (reduced throughput)</li><li>On Time Dispatch: 90% (well below target)</li><li>Safety Risk: High (fatigue-related)</li></ul></div>`;
+                } else if (option === 'E') {
+                    metrics.rct += 4;
+                    metrics.tph -= 1.0;
+                    metrics.onTimeDispatch = 85;
+                    metrics.safetyRisk = 'Critical';
+                    metrics.customerImpact = 15;
+                    consequences = `<div class="consequence-box negative"><strong>🚨 CRITICAL UNDERSTAFFING:</strong> With only 8 associates and 60 minutes available, you cannot complete all 56 routes on time.</div><div class="consequence-box negative"><strong>⚠️ SEVERE IMPACTS:</strong><ul class="impact-list"><li>Estimated 8-10 routes will miss first wave departure</li><li>Associates will be under extreme time pressure</li><li>High risk of injuries and quality errors</li><li>Customer delivery promises at risk</li></ul></div><div class="consequence-box negative"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased to 18 minutes (severe pressure)</li><li>TPH decreased to 3.3 (low throughput)</li><li>On Time Dispatch: 85% (critical failure)</li><li>Safety Risk: Critical (extreme pressure)</li><li>Customer Impact: 15% routes delayed</li></ul></div>`;
+                }
+            } else if (question === 'q2') {
+                if (option === 'A') {
+                    metrics.onTimeDispatch = Math.min(metrics.onTimeDispatch + 2, 100);
+                    metrics.customerImpact += 10;
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ PRIORITIZATION STRATEGY:</strong> Focusing on first 30 critical routes ensures key DSPs depart on time but delays remaining 26 routes.</div><div class="consequence-box negative"><strong>📦 CUSTOMER IMPACT:</strong> 26 routes (46% of total) will be delayed, affecting approximately 4,800 packages.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>On Time Dispatch improved by 2%</li><li>Customer Impact: +10% (delayed routes)</li><li>DSP satisfaction mixed (some happy, some frustrated)</li></ul></div>`;
+                } else if (option === 'B') {
+                    metrics.rct -= 2;
+                    metrics.tph += 0.8;
+                    metrics.qualityRisk = 'Medium';
+                    consequences = `<div class="consequence-box positive"><strong>✅ PARALLEL EFFICIENCY:</strong> Staging all routes simultaneously maximizes throughput and reduces overall RCT.</div><div class="consequence-box warning"><strong>⚠️ COORDINATION CHALLENGE:</strong> Parallel operations require strong coordination and increase error risk.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT reduced by 2 minutes (parallel efficiency)</li><li>TPH increased by 0.8 (higher throughput)</li><li>Quality Risk: Medium (coordination errors)</li></ul></div>`;
+                } else if (option === 'C') {
+                    metrics.rct += 2;
+                    metrics.qualityRisk = 'Low';
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ SEQUENTIAL APPROACH:</strong> Standard sequential staging is safest but slowest, increasing RCT.</div><div class="consequence-box positive"><strong>✅ QUALITY MAINTAINED:</strong> Sequential process maintains quality standards and reduces error risk.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased by 2 minutes (sequential process)</li><li>Quality Risk: Low (standard process)</li><li>May not complete all routes in available window</li></ul></div>`;
+                } else if (option === 'D') {
+                    metrics.onTimeDispatch = Math.min(metrics.onTimeDispatch + 3, 100);
+                    metrics.customerImpact += 5;
+                    consequences = `<div class="consequence-box positive"><strong>✅ PRIORITY DSP FOCUS:</strong> Fast-tracking high-volume DSPs ensures key partners depart on time.</div><div class="consequence-box warning"><strong>⚠️ EQUITY CONCERN:</strong> Smaller DSPs may feel deprioritized, creating relationship issues.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>On Time Dispatch improved by 3% (priority routes)</li><li>Customer Impact: +5% (non-priority delays)</li><li>DSP relationship risk with smaller partners</li></ul></div>`;
+                } else if (option === 'E') {
+                    metrics.rct -= 4;
+                    metrics.tph += 1.5;
+                    metrics.qualityRisk = 'High';
+                    metrics.safetyRisk = 'High';
+                    consequences = `<div class="consequence-box negative"><strong>🚨 CRITICAL RISK:</strong> Reducing quality checks accelerates process but creates severe quality and safety risks.</div><div class="consequence-box negative"><strong>⚠️ SEVERE IMPACTS:</strong><ul class="impact-list"><li>Damaged packages may be loaded</li><li>Incorrect route assignments likely</li><li>Safety violations (oversize on bags)</li><li>Customer complaints and returns increase</li></ul></div><div class="consequence-box negative"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT reduced by 4 minutes (speed gain)</li><li>TPH increased by 1.5 (throughput gain)</li><li>Quality Risk: High (no checks)</li><li>Safety Risk: High (violations likely)</li></ul></div>`;
+                }
+            } else if (question === 'q3') {
+                if (option === 'A') {
+                    metrics.customerImpact -= 5;
+                    consequences = `<div class="consequence-box positive"><strong>✅ TRANSPARENT COMMUNICATION:</strong> Immediate notification allows DSPs to adjust their operations and inform drivers.</div><div class="consequence-box positive"><strong>📞 DSP PREPARATION:</strong> DSPs can reschedule routes, adjust driver breaks, and manage customer expectations.</div><div class="consequence-box positive"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>Customer Impact reduced by 5% (proactive management)</li><li>DSP satisfaction maintained (transparency valued)</li><li>Builds trust for future incidents</li></ul></div>`;
+                } else if (option === 'B') {
+                    metrics.customerImpact += 3;
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ DELAYED COMMUNICATION:</strong> Waiting for confirmation delays DSP preparation time.</div><div class="consequence-box warning"><strong>⏰ PREPARATION IMPACT:</strong> DSPs have less time to adjust operations, increasing downstream delays.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>Customer Impact increased by 3% (delayed preparation)</li><li>DSP frustration with late notice</li><li>Reduced flexibility for route adjustments</li></ul></div>`;
+                } else if (option === 'C') {
+                    metrics.customerImpact += 2;
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ SELECTIVE COMMUNICATION:</strong> Communicating only to impacted DSPs may miss cascade effects.</div><div class="consequence-box warning"><strong>🔗 DEPENDENCY RISK:</strong> Non-notified DSPs may be affected by route dependencies or shared resources.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>Customer Impact increased by 2% (missed dependencies)</li><li>Some DSPs surprised by delays</li><li>Potential relationship issues</li></ul></div>`;
+                } else if (option === 'D') {
+                    metrics.customerImpact += 10;
+                    consequences = `<div class="consequence-box negative"><strong>🚨 CRITICAL ERROR:</strong> Not communicating creates complete surprise for DSPs and drivers.</div><div class="consequence-box negative"><strong>⚠️ SEVERE IMPACTS:</strong><ul class="impact-list"><li>DSPs cannot adjust operations</li><li>Drivers wait without information</li><li>Customer expectations not managed</li><li>Severe DSP relationship damage</li><li>Potential contract violations</li></ul></div><div class="consequence-box negative"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>Customer Impact increased by 10% (no preparation)</li><li>DSP trust severely damaged</li><li>Escalations to senior leadership likely</li></ul></div>`;
+                } else if (option === 'E') {
+                    metrics.customerImpact += 5;
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ LATE COMMUNICATION:</strong> Communicating after staging provides certainty but no advance warning.</div><div class="consequence-box negative"><strong>⏰ ZERO PREPARATION TIME:</strong> DSPs have no time to adjust operations or inform drivers.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>Customer Impact increased by 5% (no preparation)</li><li>DSP frustration with lack of advance notice</li><li>Drivers unprepared for delays</li></ul></div>`;
+                }
+            } else if (question === 'q4') {
+                if (option === 'A') {
+                    metrics.rct += 2;
+                    metrics.qualityRisk = 'Low';
+                    metrics.safetyRisk = 'Low';
+                    consequences = `<div class="consequence-box positive"><strong>✅ QUALITY MAINTAINED:</strong> Maintaining all standard quality checks ensures safety and accuracy.</div><div class="consequence-box warning"><strong>⏰ TIME IMPACT:</strong> Full quality checks add time to RCT, potentially impacting on-time completion.</div><div class="consequence-box positive"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased by 2 minutes (quality checks)</li><li>Quality Risk: Low (full checks)</li><li>Safety Risk: Low (violations prevented)</li><li>Customer satisfaction maintained</li></ul></div>`;
+                } else if (option === 'B') {
+                    metrics.rct -= 1;
+                    metrics.qualityRisk = 'Medium';
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ BALANCED APPROACH:</strong> Reducing quality checks by 50% balances speed with acceptable risk.</div><div class="consequence-box warning"><strong>📦 MODERATE RISK:</strong> Some quality issues may slip through, but major problems should be caught.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT reduced by 1 minute (faster process)</li><li>Quality Risk: Medium (reduced checks)</li><li>Estimated 2-3% increase in quality issues</li></ul></div>`;
+                } else if (option === 'C') {
+                    metrics.rct -= 3;
+                    metrics.qualityRisk = 'Critical';
+                    metrics.safetyRisk = 'Critical';
+                    metrics.customerImpact += 15;
+                    consequences = `<div class="consequence-box negative"><strong>🚨 CRITICAL RISK:</strong> Eliminating quality checks creates severe quality and safety risks.</div><div class="consequence-box negative"><strong>⚠️ SEVERE IMPACTS:</strong><ul class="impact-list"><li>Damaged packages loaded (customer complaints)</li><li>Wrong route assignments (delivery failures)</li><li>Safety violations (oversize on bags - injury risk)</li><li>Potential regulatory violations</li><li>Customer returns and refunds increase</li></ul></div><div class="consequence-box negative"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT reduced by 3 minutes (speed gain)</li><li>Quality Risk: Critical (no checks)</li><li>Safety Risk: Critical (violations likely)</li><li>Customer Impact: +15% (quality issues)</li></ul></div>`;
+                } else if (option === 'D') {
+                    metrics.rct += 4;
+                    metrics.qualityRisk = 'Very Low';
+                    metrics.safetyRisk = 'Very Low';
+                    consequences = `<div class="consequence-box positive"><strong>✅ MAXIMUM SAFETY:</strong> Increasing quality checks ensures highest safety and quality standards.</div><div class="consequence-box negative"><strong>⏰ SEVERE TIME IMPACT:</strong> Additional checks significantly increase RCT, likely causing missed departures.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased by 4 minutes (extensive checks)</li><li>Quality Risk: Very Low (thorough checks)</li><li>Safety Risk: Very Low (maximum safety)</li><li>High risk of missing on-time dispatch</li></ul></div>`;
+                } else if (option === 'E') {
+                    metrics.rct += 1;
+                    metrics.qualityRisk = 'Medium';
+                    consequences = `<div class="consequence-box warning"><strong>⚠️ SELECTIVE APPROACH:</strong> Quality checking only critical routes balances speed with targeted risk management.</div><div class="consequence-box warning"><strong>📦 SELECTIVE RISK:</strong> Non-critical routes have higher quality risk, but impact is limited.</div><div class="consequence-box warning"><strong>📊 METRICS IMPACT:</strong><ul class="impact-list"><li>RCT increased by 1 minute (selective checks)</li><li>Quality Risk: Medium (non-critical routes)</li><li>Balanced approach with acceptable risk</li></ul></div>`;
+                }
+            }
+
+            consequencesDiv.innerHTML = consequences;
+            vignetteDiv.classList.add('show');
+        }
+
+        function generateFinalAnalysis() {
+            const pathDiv = document.getElementById('decision-path');
+            pathDiv.innerHTML = `
+                <p><strong>Decision 1 - Resource Management:</strong> Option ${userChoices.q1}</p>
+                <p><strong>Decision 2 - Pick&Stage Strategy:</strong> Option ${userChoices.q2}</p>
+                <p><strong>Decision 3 - DSP Communication:</strong> Option ${userChoices.q3}</p>
+                <p><strong>Decision 4 - Quality Management:</strong> Option ${userChoices.q4}</p>
+                <p><strong>Decision 5 - Wave Management:</strong> Option ${userChoices.q5}</p>
+                <p><strong>Decision 6 - Break Management:</strong> Option ${userChoices.q6}</p>
+            `;
+
+            const metricsDiv = document.getElementById('metrics-grid');
+            metricsDiv.innerHTML = `
+                <div class="metric-card ${metrics.rct > 14 ? 'negative' : 'positive'}">
+                    <h4>⏱️ RCT (Route Cycle Time)</h4>
+                    <div class="value">${metrics.rct} min</div>
+                    <p style="font-size: 0.8em; margin-top: 5px;">${metrics.rct > 14 ? '↑ Increased' : '↓ Improved'} from baseline 14 min</p>
+                </div>
+                <div class="metric-card ${metrics.tph < 4.3 ? 'negative' : 'positive'}">
+                    <h4>📦 TPH (Tasks Per Hour)</h4>
+                    <div class="value">${metrics.tph.toFixed(1)}</div>
+                    <p style="font-size: 0.8em; margin-top: 5px;">${metrics.tph < 4.3 ? '↓ Decreased' : '↑ Improved'} from baseline 4.3</p>
+                </div>
+                <div class="metric-card ${metrics.customerImpact > 0 ? 'negative' : 'positive'}">
+                    <h4>👥 Customer Impact</h4>
+                    <div class="value">${metrics.customerImpact}%</div>
+                    <p style="font-size: 0.8em; margin-top: 5px;">${metrics.customerImpact > 0 ? 'Negative impact' : 'No impact'}</p>
+                </div>
+                <div class="metric-card ${metrics.onTimeDispatch < 97 ? 'negative' : 'positive'}">
+                    <h4>🚚 On Time Dispatch</h4>
+                    <div class="value">${metrics.onTimeDispatch}%</div>
+                    <p style="font-size: 0.8em; margin-top: 5px;">Target: 97%</p>
+                </div>
+                <div class="metric-card ${metrics.safetyRisk !== 'Low' ? 'negative' : 'positive'}">
+                    <h4>⚠️ Safety Risk</h4>
+                    <div class="value">${metrics.safetyRisk}</div>
+                    <p style="font-size: 0.8em; margin-top: 5px;">Target: Low</p>
+                </div>
+                <div class="metric-card ${metrics.qualityRisk !== 'Low' ? 'negative' : 'positive'}">
+                    <h4>✅ Quality Risk</h4>
+                    <div class="value">${metrics.qualityRisk}</div>
+                    <p style="font-size: 0.8em; margin-top: 5px;">Target: Low</p>
+                </div>
+            `;
+
+            const summaryDiv = document.getElementById('performance-summary');
+            let score = 0;
+            if (metrics.rct <= 14) score += 15;
+            if (metrics.tph >= 4.3) score += 15;
+            if (metrics.customerImpact <= 5) score += 20;
+            if (metrics.onTimeDispatch >= 97) score += 20;
+            if (metrics.safetyRisk === 'Low' || metrics.safetyRisk === 'Very Low') score += 15;
+            if (metrics.qualityRisk === 'Low' || metrics.qualityRisk === 'Very Low') score += 15;
+
+            document.getElementById('success-rate').textContent = score + '%';
+
+            let performanceHTML = '';
+            if (score >= 80) {
+                performanceHTML = `<div class="consequence-box positive"><strong>🎉 EXCELLENT PERFORMANCE (${score}%)</strong><br>Your decisions effectively managed the emergency situation. Key metrics are within acceptable ranges, and operational risks are controlled.</div>`;
+            } else if (score >= 60) {
+                performanceHTML = `<div class="consequence-box warning"><strong>⚠️ GOOD PERFORMANCE WITH AREAS FOR IMPROVEMENT (${score}%)</strong><br>Your decisions addressed the emergency but created some operational challenges. Review the metrics to identify improvement opportunities.</div>`;
+            } else {
+                performanceHTML = `<div class="consequence-box negative"><strong>❌ NEEDS SIGNIFICANT IMPROVEMENT (${score}%)</strong><br>Your decisions created substantial operational risks. Multiple metrics are outside acceptable ranges. Consider alternative approaches for future emergencies.</div>`;
+            }
+
+            summaryDiv.innerHTML = performanceHTML;
+        }
+
+        function completeTraining() {
+            const successRate = document.getElementById('success-rate').textContent;
+            document.getElementById('final-rate').textContent = successRate;
+            document.getElementById('final-rct').textContent = metrics.rct + ' min';
+            document.getElementById('final-tph').textContent = metrics.tph.toFixed(1);
+
+            document.querySelector('.scenario-screen').classList.remove('active');
+            document.querySelector('.completion-screen').classList.add('active');
+        }
+
+        function openAICademy() {
+            window.open('https://atoz.amazon.work/aza/spaces/56215db2-3faf-482d-8704-a2f79a0a6cc3', '_blank');
+        }
+
+        function sendEmailReport() {
+            const alias = document.getElementById('trainee-name').textContent;
+            const date = document.getElementById('current-date').textContent;
+            const successRate = document.getElementById('success-rate').textContent;
+
+            const subject = encodeURIComponent(`Emergency Sortation Delay Training - ${alias} - ${date}`);
+            const body = encodeURIComponent(`Emergency Sortation Delay Training Report
+
+Trainee: ${alias}
+Date: ${date}
+
+Performance Summary:
+- Success Rate: ${successRate}
+
+Decision Path:
+- Decision 1 (Resource Management): Option ${userChoices.q1}
+- Decision 2 (Pick&Stage Strategy): Option ${userChoices.q2}
+- Decision 3 (DSP Communication): Option ${userChoices.q3}
+- Decision 4 (Quality Management): Option ${userChoices.q4}
+- Decision 5 (Wave Management): Option ${userChoices.q5}
+- Decision 6 (Break Management): Option ${userChoices.q6}
+
+Metrics Impact:
+- RCT (Route Cycle Time): ${metrics.rct} minutes
+- TPH (Tasks Per Hour): ${metrics.tph.toFixed(1)}
+- Customer Impact: ${metrics.customerImpact}%
+- On Time Dispatch: ${metrics.onTimeDispatch}%
+- Safety Risk: ${metrics.safetyRisk}
+- Quality Risk: ${metrics.qualityRisk}
+
+This training session covered emergency sortation delay management with dynamic decision-making and operational impact analysis.
+
+Generated by Emergency Sortation Delay Training App`);
+
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
